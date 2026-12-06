@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кросворды — ручная работа</title>
+<style>
+  :root{
+    --gold:#f5c04a; --gold2:#ffe9a8; --pink:#ff8fc0; --blue:#7fd8ff;
+    --bg1:#1a1230; --bg2:#0e0a1f; --paper:#fdf8ee; --ink:#2c2440;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    min-height:100vh; font-family:'Segoe UI',Verdana,Arial,sans-serif;
+    background:radial-gradient(1200px 700px at 70% -10%, #3b2a66 0%, transparent 60%),
+               radial-gradient(900px 600px at 10% 110%, #35204d 0%, transparent 55%),
+               linear-gradient(160deg, var(--bg1), var(--bg2));
+    color:#fff; overflow-x:hidden;
+  }
+  .stamp{
+    position:fixed; top:14px; right:14px; z-index:50;
+    border:2px dashed var(--gold); color:var(--gold2);
+    padding:8px 14px; border-radius:12px; font-size:13px; letter-spacing:2px;
+    background:rgba(20,12,40,.65); backdrop-filter:blur(4px);
+    transform:rotate(4deg); box-shadow:0 0 18px rgba(245,192,74,.25);
+    animation:stampIn .8s ease-out;
+  }
+  @keyframes stampIn{from{opacity:0;transform:rotate(4deg) scale(1.6);}to{opacity:1;transform:rotate(4deg) scale(1);}}
+
+  .screen{display:none; min-height:100vh; flex-direction:column; align-items:center; justify-content:center; padding:70px 18px 40px; position:relative;}
+  .screen.active{display:flex; animation:fadeUp .8s ease both;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ---------- заставка ---------- */
+  .intro-title{
+    font-size:clamp(44px,9vw,84px); font-weight:800; letter-spacing:6px;
+    background:linear-gradient(90deg,var(--gold),var(--pink),var(--blue),var(--gold));
+    background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:shine 4s linear infinite;
+  }
+  @keyframes shine{to{background-position:300% 0;}}
+  .intro-sub{margin-top:16px; font-size:clamp(16px,3vw,22px); color:#e9ddff; text-align:center; animation:pulse 2.2s ease-in-out infinite;}
+  @keyframes pulse{50%{opacity:.55;}}
+  .float-letter{position:absolute; font-weight:800; font-size:26px; color:rgba(255,255,255,.16); animation:floaty linear infinite;}
+  @keyframes floaty{
+    0%{transform:translateY(110vh) rotate(0deg);}
+    100%{transform:translateY(-15vh) rotate(360deg);}
+  }
+
+  /* ---------- карточки и кнопки ---------- */
+  .card{
+    width:min(520px,100%); background:var(--paper); color:var(--ink);
+    border-radius:22px; padding:34px 30px; text-align:center;
+    box-shadow:0 22px 60px rgba(0,0,0,.45), inset 0 0 0 2px rgba(44,36,64,.08);
+    position:relative;
+  }
+  .card::before,.card::after{
+    content:""; position:absolute; left:0; right:0; height:10px;
+    background:repeating-linear-gradient(90deg, rgba(44,36,64,.07) 0 14px, transparent 14px 28px);
+  }
+  .card::before{top:6px;} .card::after{bottom:6px;}
+  .card h2{font-size:26px; margin-bottom:8px;}
+  .hint{font-size:14px; color:#7a6f95; margin-bottom:20px;}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; padding:14px 20px; margin-top:12px; border:none; border-radius:14px;
+    font-size:17px; font-weight:700; cursor:pointer; text-decoration:none;
+    transition:transform .15s, box-shadow .15s, filter .15s;
+  }
+  .btn:hover{transform:translateY(-2px); filter:brightness(1.08);}
+  .btn-gold{background:linear-gradient(135deg,var(--gold),#ff9a5c); color:#3a2400; box-shadow:0 8px 22px rgba(245,192,74,.35);}
+  .btn-blue{background:linear-gradient(135deg,var(--blue),#9d7bff); color:#0b2338; box-shadow:0 8px 22px rgba(127,216,255,.3);}
+  .btn-ghost{background:transparent; color:#e9ddff; border:2px solid rgba(233,221,255,.4); width:auto; padding:10px 26px;}
+  .btn-ghost:hover{border-color:var(--gold); color:var(--gold2);}
+
+  #code-input{
+    width:100%; padding:14px; margin:6px 0 4px; font-size:24px; letter-spacing:8px;
+    text-align:center; border:2px dashed #b9a8d8; border-radius:12px; background:#fff;
+    color:var(--ink); outline:none; transition:border-color .2s;
+  }
+  #code-input:focus{border-color:var(--gold);}
+  .error-msg{color:#c0392b; font-size:13px; min-height:18px; margin-bottom:8px;}
+  .shake{animation:shake .45s;}
+  @keyframes shake{20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+
+  .close-x{
+    position:absolute; top:12px; right:12px; width:40px; height:40px;
+    border-radius:50%; border:none; cursor:pointer; font-size:20px; font-weight:800;
+    background:rgba(44,36,64,.08); color:var(--ink); transition:all .2s;
+  }
+  .close-x:hover{background:#c0392b; color:#fff; transform:rotate(90deg);}
+
+  .desc{
+    width:min(560px,100%); margin-top:26px; padding:20px 24px; text-align:center;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
+    border-radius:18px; color:#e9ddff; font-size:15px; line-height:1.65;
+    animation:fadeUp 1.2s ease both;
+  }
+  .desc b{color:var(--gold2);}
+
+  /* ---------- загрузка ---------- */
+  .spinner{
+    width:70px; height:70px; border-radius:50%;
+    border:5px solid rgba(255,255,255,.15); border-top-color:var(--gold);
+    animation:spin 1s linear infinite; margin-bottom:22px;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .load-text{font-size:22px; color:var(--gold2); animation:pulse 1.6s ease-in-out infinite;}
+  .load-pct{margin-top:10px; font-size:34px; font-weight:800; color:#fff;}
+
+  /* ---------- кроссворд (статичная вёрстка) ---------- */
+  .cw-wrap{
+    width:min(1100px,100%); background:var(--paper); color:var(--ink);
+    border-radius:24px; padding:34px 26px;
+    box-shadow:0 24px 70px rgba(0,0,0,.5);
+  }
+  .cw-wrap h1{text-align:center; font-size:clamp(26px,5vw,38px); letter-spacing:2px;}
+  .cw-sub{text-align:center; color:#8a7fa5; font-size:14px; margin-bottom:26px;}
+  .cw-row{display:flex; flex-wrap:wrap; gap:22px; align-items:flex-start; margin-bottom:30px;}
+  .top-row{justify-content:center; gap:34px;}
+  .cw-clues{display:flex; flex-direction:column; gap:12px; min-width:200px; flex:0 0 auto; max-width:250px;}
+  .clue{
+    background:#fff; border:2px solid var(--ink); border-radius:14px;
+    padding:10px 14px; font-size:14px; line-height:1.45; box-shadow:3px 3px 0 rgba(44,36,64,.15);
+  }
+  .cw-words{display:flex; flex-direction:column; gap:34px; flex:1; min-width:260px;}
+  .word-line{display:flex; align-items:flex-start;}
+  .cell{
+    width:46px; height:52px; border:2px solid var(--ink); border-right-width:1px;
+    display:flex; align-items:center; justify-content:center;
+    background:#fff; position:relative;
+  }
+  .cell:first-child{border-radius:8px 0 0 8px;}
+  .cell:last-child{border-radius:0 8px 8px 0; border-right-width:2px;}
+  .cell .ltr{font-size:24px; font-weight:800;}
+  .cell .num{
+    position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%);
+    font-size:11px; font-weight:700; color:#3a2a60;
+    background:#fff; border:1.5px solid var(--ink); border-radius:50%;
+    width:24px; height:24px; line-height:21px; text-align:center;
+    box-shadow:1px 1px 0 rgba(44,36,64,.12);
+  }
+  .cell .num.oval{width:38px; height:26px; line-height:22px; border-radius:50%; font-size:12px;}
+  .cell .num.none{display:none;}
+  .dm-mark{margin-top:14px; display:flex; justify-content:flex-end;}
+  .dm-mark span{
+    font-size:clamp(30px,6vw,46px); font-weight:900; letter-spacing:3px;
+    border:3px solid var(--ink); border-radius:50%; padding:14px 34px;
+    box-shadow:4px 4px 0 rgba(44,36,64,.15);
+  }
+  .result-actions{display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:26px;}
+  .result-actions .btn{width:min(380px,100%);}
+
+  footer{
+    text-align:center; color:rgba(233,221,255,.55); font-size:13px;
+    padding:26px 14px 34px; letter-spacing:1px;
+  }
+  @media(max-width:640px){
+    .cell{width:34px; height:44px;}
+    .cell .ltr{font-size:18px;}
+    .cell .num{width:18px;height:18px;line-height:15px;font-size:9px;top:calc(100% + 4px);}
+    .cell .num.oval{width:28px;height:20px;line-height:17px;font-size:10px;}
+    .cw-clues{max-width:100%;}
+    .top-row{gap:24px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="stamp">&#9995;&#65039; РУЧНАЯ РАБОТА</div>
+
+<!-- ЭКРАН 1: заставка -->
+<section class="screen active" id="screen-intro">
+  <div class="intro-title">КРОСВОРДЫ</div>
+  <div class="intro-sub">Наши кроссворды — <b>самые лучшие и лёгкие</b> &#9999;&#65039;</div>
+</section>
+
+<!-- ЭКРАН 2: главное меню -->
+<section class="screen" id="screen-menu">
+  <div class="card">
+    <h2>&#129513; Кросворды</h2>
+    <div class="hint">наши кроссворды — самые лучшие и лёгкие</div>
+    <button class="btn btn-gold" onclick="showScreen('screen-code')">&#128269; Найти ответы по вашему кроссворду</button>
+    <a class="btn btn-blue" href="https://t.me/CrosswordDome_bot" target="_blank">&#9992;&#65039; Заказать кроссворд</a>
+  </div>
+  <div class="desc">
+    Каждый кроссворд мы придумываем и рисуем <b>вручную</b>: загадки, номера букв и
+    секретный код на листе. Нажмите «Найти ответы», введите код с вашего кроссворда —
+    и ответы откроются прямо здесь. Хотите свой кроссворд для себя, друга или праздника?
+    Напишите нашему боту — соберём по вашей теме &#128140;
+  </div>
+</section>
+
+<!-- ЭКРАН 3: ввод кода -->
+<section class="screen" id="screen-code">
+  <div class="card">
+    <button class="close-x" onclick="backToMenu()" title="Вернуться в главное меню">&#10005;</button>
+    <h2>Введите код</h2>
+    <div class="hint">код напечатан на вашем кроссворде</div>
+    <input id="code-input" type="text" inputmode="numeric" maxlength="6" placeholder="000" autocomplete="off">
+    <div class="error-msg" id="code-error"></div>
+    <button class="btn btn-gold" onclick="checkCode()">Открыть кроссворд</button>
+  </div>
+</section>
+
+<!-- ЭКРАН 4: загрузка -->
+<section class="screen" id="screen-loading">
+  <div class="spinner"></div>
+  <div class="load-text">Ищем ваш кроссворд&hellip;</div>
+  <div class="load-pct" id="pct">0%</div>
+</section>
+
+<!-- ЭКРАН 5: кроссворд с ответами (статичный) -->
+<section class="screen" id="screen-result">
+  <div class="cw-wrap">
+    <h1>Кроссворд №001</h1>
+    <div class="cw-sub">ответы &bull; ручная работа</div>
+
+    <div class="cw-row top-row">
+<div class="word-line"><div class="cell"><span class="ltr">З</span><span class="num">1</span></div><div class="cell"><span class="ltr">Е</span><span class="num">2</span></div><div class="cell"><span class="ltr">М</span><span class="num">4</span></div><div class="cell"><span class="ltr">Л</span><span class="num">6</span></div><div class="cell"><span class="ltr">Я</span><span class="num">8</span></div></div>
+<div class="word-line"><div class="cell"><span class="ltr">К</span><span class="num">9</span></div><div class="cell"><span class="ltr">Р</span><span class="num oval">10</span></div><div class="cell"><span class="ltr">У</span><span class="num oval">12</span></div><div class="cell"><span class="ltr">Г</span><span class="num oval">11</span></div><div class="cell"><span class="ltr">Л</span><span class="num">6</span></div><div class="cell"><span class="ltr">А</span><span class="num">3</span></div><div class="cell"><span class="ltr">Я</span><span class="num">8</span></div></div>
+    </div>
+
+    <div class="cw-row">
+      <div class="cw-clues">
+        <div class="clue">сердце живёт, творит и поёт</div>
+        <div class="clue">Верёвка живая, шипучая, опасная</div>
+        <div class="clue">&laquo;В пакете лежит, в кашу превратится&raquo;</div>
+        <div class="clue">Держит, давит, не ласкает &mdash; всё на месте оставляет</div>
+      </div>
+      <div class="cw-words">
+<div class="word-line"><div class="cell"><span class="ltr">Т</span><span class="num oval">17</span></div><div class="cell"><span class="ltr">А</span><span class="num">3</span></div><div class="cell"><span class="ltr">Л</span><span class="num">6</span></div><div class="cell"><span class="ltr">А</span><span class="num">3</span></div><div class="cell"><span class="ltr">Н</span><span class="num oval">15</span></div><div class="cell"><span class="ltr">Т</span><span class="num oval">17</span></div></div>
+<div class="word-line"><div class="cell"><span class="ltr">З</span><span class="num">1</span></div><div class="cell"><span class="ltr">М</span><span class="num">4</span></div><div class="cell"><span class="ltr">Е</span><span class="num">2</span></div><div class="cell"><span class="ltr">Я</span><span class="num">8</span></div></div>
+<div class="word-line"><div class="cell"><span class="ltr">К</span><span class="num">9</span></div><div class="cell"><span class="ltr">Р</span><span class="num oval">10</span></div><div class="cell"><span class="ltr">У</span><span class="num oval">12</span></div><div class="cell"><span class="ltr">П</span></div><div class="cell"><span class="ltr">А</span><span class="num">3</span></div></div>
+<div class="word-line"><div class="cell"><span class="ltr">Г</span><span class="num oval">11</span></div><div class="cell"><span class="ltr">Н</span><span class="num oval">15</span></div><div class="cell"><span class="ltr">Ё</span></div><div class="cell"><span class="ltr">Т</span><span class="num oval">17</span></div></div>
+      </div>
+    </div>
+
+    <div class="dm-mark"><span>DM</span></div>
+  </div>
+
+  <div class="result-actions">
+    <a class="btn btn-gold" href="https://t.me/CrosswordDome_bot" target="_blank">&#9992;&#65039; Заказать кроссворды</a>
+    <button class="btn btn-ghost" onclick="backToMenu()">&larr; Выйти</button>
+  </div>
+</section>
+
+<footer>Кросворды &bull; ручная работа &bull; DM</footer>
+
+<script>
+  /* ---------- летящие буквы на заставке ---------- */
+  (function(){
+    const letters = "КРОСВОРДЫЫЛДРОВСОРК";
+    const box = document.getElementById('screen-intro');
+    for(let i=0;i<18;i++){
+      const s = document.createElement('span');
+      s.className = 'float-letter';
+      s.textContent = letters[i % letters.length];
+      s.style.left = Math.random()*95 + '%';
+      s.style.animationDuration = (7 + Math.random()*9) + 's';
+      s.style.animationDelay = (-Math.random()*10) + 's';
+      s.style.fontSize = (16 + Math.random()*26) + 'px';
+      box.appendChild(s);
+    }
+  })();
+
+  /* ---------- переключение экранов ---------- */
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+  }
+  function backToMenu(){
+    document.getElementById('code-input').value = '';
+    document.getElementById('code-error').textContent = '';
+    showScreen('screen-menu');
+  }
+
+  /* ---------- заставка → главное меню ---------- */
+  setTimeout(function(){
+    if(document.getElementById('screen-intro').classList.contains('active')){
+      showScreen('screen-menu');
+    }
+  }, 4500);
+
+  /* ---------- проверка кода ---------- */
+  function checkCode(){
+    const inp = document.getElementById('code-input');
+    const err = document.getElementById('code-error');
+    const val = inp.value.trim();
+    if(val === '001'){
+      err.textContent = '';
+      startLoading();
+    }else{
+      err.textContent = 'Неверный код. Попробуйте ещё раз';
+      const card = inp.closest('.card');
+      card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      inp.value = '';
+    }
+  }
+  document.getElementById('code-input').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') checkCode();
+  });
+
+  /* ---------- загрузка 5 секунд ---------- */
+  function startLoading(){
+    showScreen('screen-loading');
+    let p = 0;
+    const t = setInterval(function(){
+      p += 2;
+      if(p >= 100){ p = 100; clearInterval(t); setTimeout(showResult, 250); }
+      document.getElementById('pct').textContent = p + '%';
+    }, 100); /* 100 шагов по 100 мс = 5 секунд */
+  }
+  function showResult(){
+    showScreen('screen-result');
+  }
+</script>
+</body>
+</html>
