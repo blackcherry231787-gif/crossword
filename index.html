@@ -3,318 +3,358 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Кросворды — ручная работа</title>
+<title>Кросворды</title>
 <style>
   :root{
-    --gold:#f5c04a; --gold2:#ffe9a8; --pink:#ff8fc0; --blue:#7fd8ff;
-    --bg1:#1a1230; --bg2:#0e0a1f; --paper:#fdf8ee; --ink:#2c2440;
+    --gold:#ffd76a; --gold2:#f2a93b; --paper:#fdf6e3; --ink:#3a2f1e;
+    --pink:#ff9ecb; --blue:#7fd8ff; --bg1:#1b1033; --bg2:#0d0a1f;
   }
-  *{margin:0;padding:0;box-sizing:border-box;}
+  *{box-sizing:border-box; margin:0; padding:0;}
   body{
-    min-height:100vh; font-family:'Segoe UI',Verdana,Arial,sans-serif;
-    background:radial-gradient(1200px 700px at 70% -10%, #3b2a66 0%, transparent 60%),
-               radial-gradient(900px 600px at 10% 110%, #35204d 0%, transparent 55%),
-               linear-gradient(160deg, var(--bg1), var(--bg2));
-    color:#fff; overflow-x:hidden;
+    font-family:'Comic Sans MS','Segoe UI',sans-serif;
+    background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    min-height:100vh; color:#fff; overflow-x:hidden;
   }
-  .stamp{
-    position:fixed; top:14px; right:14px; z-index:50;
-    border:2px dashed var(--gold); color:var(--gold2);
-    padding:8px 14px; border-radius:12px; font-size:13px; letter-spacing:2px;
-    background:rgba(20,12,40,.65); backdrop-filter:blur(4px);
-    transform:rotate(4deg); box-shadow:0 0 18px rgba(245,192,74,.25);
-    animation:stampIn .8s ease-out;
-  }
-  @keyframes stampIn{from{opacity:0;transform:rotate(4deg) scale(1.6);}to{opacity:1;transform:rotate(4deg) scale(1);}}
-
-  .screen{display:none; min-height:100vh; flex-direction:column; align-items:center; justify-content:center; padding:70px 18px 40px; position:relative;}
-  .screen.active{display:flex; animation:fadeUp .8s ease both;}
-  @keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
-
-  /* ---------- заставка ---------- */
-  .intro-title{
-    font-size:clamp(44px,9vw,84px); font-weight:800; letter-spacing:6px;
+  .screen{display:none; min-height:100vh; flex-direction:column; align-items:center; justify-content:center; padding:24px; position:relative;}
+  .screen.active{display:flex;}
+  /* ===== заставка ===== */
+  #intro{animation:introFade 4.5s ease forwards;}
+  @keyframes introFade{0%{opacity:0}12%{opacity:1}88%{opacity:1}100%{opacity:0}}
+  .bigTitle{
+    font-size:clamp(48px,12vw,110px); font-weight:bold; text-align:center;
     background:linear-gradient(90deg,var(--gold),var(--pink),var(--blue),var(--gold));
     background-size:300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
-    animation:shine 4s linear infinite;
+    animation:shine 3s linear infinite, pop 1s ease;
   }
-  @keyframes shine{to{background-position:300% 0;}}
-  .intro-sub{margin-top:16px; font-size:clamp(16px,3vw,22px); color:#e9ddff; text-align:center; animation:pulse 2.2s ease-in-out infinite;}
-  @keyframes pulse{50%{opacity:.55;}}
-  .float-letter{position:absolute; font-weight:800; font-size:26px; color:rgba(255,255,255,.16); animation:floaty linear infinite;}
-  @keyframes floaty{
-    0%{transform:translateY(110vh) rotate(0deg);}
-    100%{transform:translateY(-15vh) rotate(360deg);}
+  @keyframes shine{to{background-position:300% 0}}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+  .subtitle{
+    margin-top:16px; font-size:clamp(16px,3vw,26px); color:#ffe9b8;
+    opacity:0; animation:up 1s ease .8s forwards; text-align:center;
   }
-
-  /* ---------- карточки и кнопки ---------- */
+  @keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .floatLetter{position:fixed; font-size:28px; color:rgba(255,215,106,.35); animation:floatUp linear infinite; z-index:1; pointer-events:none;}
+  @keyframes floatUp{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-15vh) rotate(360deg)}}
+  /* ===== штамп ===== */
+  .stamp{
+    position:fixed; top:14px; right:14px; z-index:50;
+    border:3px solid var(--gold); color:var(--gold);
+    padding:6px 14px; border-radius:10px; transform:rotate(6deg);
+    font-weight:bold; font-size:14px; letter-spacing:1px;
+    background:rgba(255,215,106,.08); box-shadow:0 0 14px rgba(255,215,106,.25);
+  }
+  /* ===== карточки ===== */
   .card{
-    width:min(520px,100%); background:var(--paper); color:var(--ink);
-    border-radius:22px; padding:34px 30px; text-align:center;
-    box-shadow:0 22px 60px rgba(0,0,0,.45), inset 0 0 0 2px rgba(44,36,64,.08);
-    position:relative;
+    background:var(--paper); color:var(--ink);
+    border-radius:22px; padding:34px 30px; max-width:560px; width:100%;
+    box-shadow:0 18px 50px rgba(0,0,0,.5); position:relative;
+    animation:up .7s ease;
   }
-  .card::before,.card::after{
-    content:""; position:absolute; left:0; right:0; height:10px;
-    background:repeating-linear-gradient(90deg, rgba(44,36,64,.07) 0 14px, transparent 14px 28px);
-  }
-  .card::before{top:6px;} .card::after{bottom:6px;}
-  .card h2{font-size:26px; margin-bottom:8px;}
-  .hint{font-size:14px; color:#7a6f95; margin-bottom:20px;}
+  .card h2{color:#7a4a00; margin-bottom:14px; text-align:center;}
   .btn{
-    display:inline-flex; align-items:center; justify-content:center; gap:8px;
-    width:100%; padding:14px 20px; margin-top:12px; border:none; border-radius:14px;
-    font-size:17px; font-weight:700; cursor:pointer; text-decoration:none;
-    transition:transform .15s, box-shadow .15s, filter .15s;
+    display:inline-block; border:none; cursor:pointer; font-family:inherit;
+    font-size:18px; padding:14px 26px; border-radius:14px; font-weight:bold;
+    transition:transform .15s, box-shadow .15s; text-decoration:none; text-align:center;
   }
-  .btn:hover{transform:translateY(-2px); filter:brightness(1.08);}
-  .btn-gold{background:linear-gradient(135deg,var(--gold),#ff9a5c); color:#3a2400; box-shadow:0 8px 22px rgba(245,192,74,.35);}
-  .btn-blue{background:linear-gradient(135deg,var(--blue),#9d7bff); color:#0b2338; box-shadow:0 8px 22px rgba(127,216,255,.3);}
-  .btn-ghost{background:transparent; color:#e9ddff; border:2px solid rgba(233,221,255,.4); width:auto; padding:10px 26px;}
-  .btn-ghost:hover{border-color:var(--gold); color:var(--gold2);}
-
-  #code-input{
-    width:100%; padding:14px; margin:6px 0 4px; font-size:24px; letter-spacing:8px;
-    text-align:center; border:2px dashed #b9a8d8; border-radius:12px; background:#fff;
-    color:var(--ink); outline:none; transition:border-color .2s;
+  .btn:hover{transform:translateY(-2px) scale(1.03);}
+  .btnGold{background:linear-gradient(135deg,var(--gold),var(--gold2)); color:#4a2c00; box-shadow:0 8px 20px rgba(242,169,59,.4);}
+  .btnBlue{background:linear-gradient(135deg,#7fd8ff,#4da6e8); color:#083049; box-shadow:0 8px 20px rgba(77,166,232,.35);}
+  .btnRow{display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:22px;}
+  .inputWrap{display:flex; gap:10px; margin-top:18px;}
+  #codeInput{
+    flex:1; font-size:24px; text-align:center; letter-spacing:6px;
+    padding:12px; border-radius:12px; border:3px solid var(--gold2); outline:none;
+    font-family:inherit; background:#fffbe9; color:var(--ink);
   }
-  #code-input:focus{border-color:var(--gold);}
-  .error-msg{color:#c0392b; font-size:13px; min-height:18px; margin-bottom:8px;}
-  .shake{animation:shake .45s;}
-  @keyframes shake{20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
-
-  .close-x{
-    position:absolute; top:12px; right:12px; width:40px; height:40px;
-    border-radius:50%; border:none; cursor:pointer; font-size:20px; font-weight:800;
-    background:rgba(44,36,64,.08); color:var(--ink); transition:all .2s;
+  .closeX{
+    position:absolute; top:12px; right:12px; width:38px; height:38px;
+    border-radius:50%; border:none; cursor:pointer; font-size:18px; font-weight:bold;
+    background:#ff6b6b; color:#fff; transition:transform .2s, background .2s;
   }
-  .close-x:hover{background:#c0392b; color:#fff; transform:rotate(90deg);}
-
-  .desc{
-    width:min(560px,100%); margin-top:26px; padding:20px 24px; text-align:center;
-    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12);
-    border-radius:18px; color:#e9ddff; font-size:15px; line-height:1.65;
-    animation:fadeUp 1.2s ease both;
-  }
-  .desc b{color:var(--gold2);}
-
-  /* ---------- загрузка ---------- */
-  .spinner{
+  .closeX:hover{transform:rotate(90deg); background:#e04f4f;}
+  .error{color:#c0392b; text-align:center; margin-top:12px; font-weight:bold; display:none;}
+  .shake{animation:shake .4s;}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+  /* ===== загрузка ===== */
+  .loader{
     width:70px; height:70px; border-radius:50%;
-    border:5px solid rgba(255,255,255,.15); border-top-color:var(--gold);
-    animation:spin 1s linear infinite; margin-bottom:22px;
+    border:8px solid rgba(255,215,106,.2); border-top-color:var(--gold);
+    animation:spin 1s linear infinite; margin:0 auto 20px;
   }
-  @keyframes spin{to{transform:rotate(360deg);}}
-  .load-text{font-size:22px; color:var(--gold2); animation:pulse 1.6s ease-in-out infinite;}
-  .load-pct{margin-top:10px; font-size:34px; font-weight:800; color:#fff;}
-
-  /* ---------- кроссворд (статичная вёрстка) ---------- */
-  .cw-wrap{
-    width:min(1100px,100%); background:var(--paper); color:var(--ink);
-    border-radius:24px; padding:34px 26px;
-    box-shadow:0 24px 70px rgba(0,0,0,.5);
-  }
-  .cw-wrap h1{text-align:center; font-size:clamp(26px,5vw,38px); letter-spacing:2px;}
-  .cw-sub{text-align:center; color:#8a7fa5; font-size:14px; margin-bottom:26px;}
-  .cw-row{display:flex; flex-wrap:wrap; gap:22px; align-items:flex-start; margin-bottom:30px;}
-  .top-row{justify-content:center; gap:34px;}
-  .cw-clues{display:flex; flex-direction:column; gap:12px; min-width:200px; flex:0 0 auto; max-width:250px;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loadText{color:#ffe9b8; text-align:center; font-size:20px;}
+  /* ===== кроссворд ===== */
+  .cwWrap{max-width:1100px; width:100%;}
+  .cwTitle{color:var(--gold); text-align:center; margin-bottom:20px; font-size:clamp(24px,4vw,38px);}
+  .row{display:flex; align-items:flex-start; gap:24px; margin:22px 0; flex-wrap:wrap; justify-content:center;}
   .clue{
-    background:#fff; border:2px solid var(--ink); border-radius:14px;
-    padding:10px 14px; font-size:14px; line-height:1.45; box-shadow:3px 3px 0 rgba(44,36,64,.15);
+    background:var(--paper); color:var(--ink); border-radius:16px;
+    padding:14px 18px; max-width:280px; font-size:17px; line-height:1.4;
+    box-shadow:0 6px 16px rgba(0,0,0,.35);
   }
-  .cw-words{display:flex; flex-direction:column; gap:34px; flex:1; min-width:260px;}
-  .word-line{display:flex; align-items:flex-start;}
+  .wordLine{display:flex; gap:4px; flex-wrap:wrap; justify-content:center;}
+  .cellWrap{display:flex; flex-direction:column; align-items:center; gap:4px;}
   .cell{
-    width:46px; height:52px; border:2px solid var(--ink); border-right-width:1px;
+    width:44px; height:48px; border:2px solid #ffe9b8; border-radius:8px;
     display:flex; align-items:center; justify-content:center;
-    background:#fff; position:relative;
+    font-size:24px; font-weight:bold; color:var(--gold);
+    background:rgba(255,255,255,.06); text-transform:uppercase;
   }
-  .cell:first-child{border-radius:8px 0 0 8px;}
-  .cell:last-child{border-radius:0 8px 8px 0; border-right-width:2px;}
-  .cell .ltr{font-size:24px; font-weight:800;}
-  .cell .num{
-    position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%);
-    font-size:11px; font-weight:700; color:#3a2a60;
-    background:#fff; border:1.5px solid var(--ink); border-radius:50%;
-    width:24px; height:24px; line-height:21px; text-align:center;
-    box-shadow:1px 1px 0 rgba(44,36,64,.12);
+  .cell.oval{border-radius:50%; border-color:var(--pink);}
+  .num{
+    min-width:26px; height:26px; padding:0 5px; border-radius:50%;
+    border:2px solid var(--blue); color:var(--blue);
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:bold; background:rgba(127,216,255,.08);
   }
-  .cell .num.oval{width:38px; height:26px; line-height:22px; border-radius:50%; font-size:12px;}
-  .cell .num.none{display:none;}
-  .dm-mark{margin-top:14px; display:flex; justify-content:flex-end;}
-  .dm-mark span{
-    font-size:clamp(30px,6vw,46px); font-weight:900; letter-spacing:3px;
-    border:3px solid var(--ink); border-radius:50%; padding:14px 34px;
-    box-shadow:4px 4px 0 rgba(44,36,64,.15);
+  .num.ovalNum{border-color:var(--pink); color:var(--pink); background:rgba(255,158,203,.08);}
+  .dmOval{
+    margin:30px auto 0; width:170px; height:88px; border-radius:50%;
+    border:4px solid var(--gold); display:flex; align-items:center; justify-content:center;
+    font-size:44px; font-weight:bold; color:var(--gold); letter-spacing:4px;
+    box-shadow:0 0 24px rgba(255,215,106,.3);
   }
-  .result-actions{display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:26px;}
-  .result-actions .btn{width:min(380px,100%);}
-
-  footer{
-    text-align:center; color:rgba(233,221,255,.55); font-size:13px;
-    padding:26px 14px 34px; letter-spacing:1px;
+  .desc{
+    margin-top:26px; color:#d8c9a8; text-align:center; max-width:640px;
+    font-size:15px; line-height:1.6; opacity:0; animation:up 1s ease .4s forwards;
   }
-  @media(max-width:640px){
-    .cell{width:34px; height:44px;}
-    .cell .ltr{font-size:18px;}
-    .cell .num{width:18px;height:18px;line-height:15px;font-size:9px;top:calc(100% + 4px);}
-    .cell .num.oval{width:28px;height:20px;line-height:17px;font-size:10px;}
-    .cw-clues{max-width:100%;}
-    .top-row{gap:24px;}
-  }
+  .footerNote{margin-top:10px; color:#8f8065; font-size:13px; text-align:center;}
 </style>
 </head>
 <body>
 
-<div class="stamp">&#9995;&#65039; РУЧНАЯ РАБОТА</div>
+<div class="stamp">✍ Ручная работа</div>
 
-<!-- ЭКРАН 1: заставка -->
-<section class="screen active" id="screen-intro">
-  <div class="intro-title">КРОСВОРДЫ</div>
-  <div class="intro-sub">Наши кроссворды — <b>самые лучшие и лёгкие</b> &#9999;&#65039;</div>
-</section>
+<!-- ЗАСТАВКА -->
+<div class="screen active" id="intro">
+  <div class="bigTitle">Кросворды</div>
+  <div class="subtitle">Наши кроссворды — самые лучшие и лёгкие ✨</div>
+</div>
 
-<!-- ЭКРАН 2: главное меню -->
-<section class="screen" id="screen-menu">
+<!-- ГЛАВНОЕ МЕНЮ -->
+<div class="screen" id="menu">
   <div class="card">
-    <h2>&#129513; Кросворды</h2>
-    <div class="hint">наши кроссворды — самые лучшие и лёгкие</div>
-    <button class="btn btn-gold" onclick="showScreen('screen-code')">&#128269; Найти ответы по вашему кроссворду</button>
-    <a class="btn btn-blue" href="https://t.me/CrosswordDome_bot" target="_blank">&#9992;&#65039; Заказать кроссворд</a>
+    <h2>Кросворды</h2>
+    <p style="text-align:center;">Введите код с вашего кроссворда — и увидите ответы!</p>
+    <div class="btnRow">
+      <button class="btn btnGold" onclick="go('code')">🔍 Найти ответы по вашему кроссворду</button>
+      <a class="btn btnBlue" href="https://t.me/CrosswordDome_bot" target="_blank">📩 Заказать кроссворд</a>
+    </div>
   </div>
   <div class="desc">
-    Каждый кроссворд мы придумываем и рисуем <b>вручную</b>: загадки, номера букв и
-    секретный код на листе. Нажмите «Найти ответы», введите код с вашего кроссворда —
-    и ответы откроются прямо здесь. Хотите свой кроссворд для себя, друга или праздника?
-    Напишите нашему боту — соберём по вашей теме &#128140;
+    Мы придумываем и рисуем кроссворды вручную ✍<br>
+    Код с листочка открывает ответы на нашем сайте.<br>
+    Хотите свой кроссворд? Закажите у нашего бота в Telegram!<br>
+    <div class="footerNote">Кросворды • ручная работа • DM</div>
   </div>
-</section>
+</div>
 
-<!-- ЭКРАН 3: ввод кода -->
-<section class="screen" id="screen-code">
-  <div class="card">
-    <button class="close-x" onclick="backToMenu()" title="Вернуться в главное меню">&#10005;</button>
+<!-- ВВОД КОДА -->
+<div class="screen" id="code">
+  <div class="card" id="codeCard">
+    <button class="closeX" onclick="go('menu')" title="Вернуться в меню">✕</button>
     <h2>Введите код</h2>
-    <div class="hint">код напечатан на вашем кроссворде</div>
-    <input id="code-input" type="text" inputmode="numeric" maxlength="6" placeholder="000" autocomplete="off">
-    <div class="error-msg" id="code-error"></div>
-    <button class="btn btn-gold" onclick="checkCode()">Открыть кроссворд</button>
-  </div>
-</section>
-
-<!-- ЭКРАН 4: загрузка -->
-<section class="screen" id="screen-loading">
-  <div class="spinner"></div>
-  <div class="load-text">Ищем ваш кроссворд&hellip;</div>
-  <div class="load-pct" id="pct">0%</div>
-</section>
-
-<!-- ЭКРАН 5: кроссворд с ответами (статичный) -->
-<section class="screen" id="screen-result">
-  <div class="cw-wrap">
-    <h1>Кроссворд №001</h1>
-    <div class="cw-sub">ответы &bull; ручная работа</div>
-
-    <div class="cw-row top-row">
-<div class="word-line"><div class="cell"><span class="ltr">З</span><span class="num">1</span></div><div class="cell"><span class="ltr">Е</span><span class="num">2</span></div><div class="cell"><span class="ltr">М</span><span class="num">4</span></div><div class="cell"><span class="ltr">Л</span><span class="num">6</span></div><div class="cell"><span class="ltr">Я</span><span class="num">8</span></div></div>
-<div class="word-line"><div class="cell"><span class="ltr">К</span><span class="num">9</span></div><div class="cell"><span class="ltr">Р</span><span class="num oval">10</span></div><div class="cell"><span class="ltr">У</span><span class="num oval">12</span></div><div class="cell"><span class="ltr">Г</span><span class="num oval">11</span></div><div class="cell"><span class="ltr">Л</span><span class="num">6</span></div><div class="cell"><span class="ltr">А</span><span class="num">3</span></div><div class="cell"><span class="ltr">Я</span><span class="num">8</span></div></div>
+    <p style="text-align:center;">Код написан на вашем кроссворде</p>
+    <div class="inputWrap">
+      <input id="codeInput" maxlength="3" placeholder="000" inputmode="numeric" onkeydown="if(event.key==='Enter')checkCode()">
     </div>
+    <div class="error" id="codeError">Такого кода нет 🙈 Попробуйте ещё раз</div>
+    <div class="btnRow">
+      <button class="btn btnGold" onclick="checkCode()">Проверить код</button>
+    </div>
+  </div>
+</div>
 
-    <div class="cw-row">
-      <div class="cw-clues">
-        <div class="clue">сердце живёт, творит и поёт</div>
-        <div class="clue">Верёвка живая, шипучая, опасная</div>
-        <div class="clue">&laquo;В пакете лежит, в кашу превратится&raquo;</div>
-        <div class="clue">Держит, давит, не ласкает &mdash; всё на месте оставляет</div>
-      </div>
-      <div class="cw-words">
-<div class="word-line"><div class="cell"><span class="ltr">Т</span><span class="num oval">17</span></div><div class="cell"><span class="ltr">А</span><span class="num">3</span></div><div class="cell"><span class="ltr">Л</span><span class="num">6</span></div><div class="cell"><span class="ltr">А</span><span class="num">3</span></div><div class="cell"><span class="ltr">Н</span><span class="num oval">15</span></div><div class="cell"><span class="ltr">Т</span><span class="num oval">17</span></div></div>
-<div class="word-line"><div class="cell"><span class="ltr">З</span><span class="num">1</span></div><div class="cell"><span class="ltr">М</span><span class="num">4</span></div><div class="cell"><span class="ltr">Е</span><span class="num">2</span></div><div class="cell"><span class="ltr">Я</span><span class="num">8</span></div></div>
-<div class="word-line"><div class="cell"><span class="ltr">К</span><span class="num">9</span></div><div class="cell"><span class="ltr">Р</span><span class="num oval">10</span></div><div class="cell"><span class="ltr">У</span><span class="num oval">12</span></div><div class="cell"><span class="ltr">П</span></div><div class="cell"><span class="ltr">А</span><span class="num">3</span></div></div>
-<div class="word-line"><div class="cell"><span class="ltr">Г</span><span class="num oval">11</span></div><div class="cell"><span class="ltr">Н</span><span class="num oval">15</span></div><div class="cell"><span class="ltr">Ё</span></div><div class="cell"><span class="ltr">Т</span><span class="num oval">17</span></div></div>
+<!-- ЗАГРУЗКА -->
+<div class="screen" id="loading">
+  <div class="loader"></div>
+  <div class="loadText">Ищем ваш кроссворд... <span id="dots"></span></div>
+  <div class="loadText" id="percent" style="margin-top:10px;font-size:15px;color:#c9b78a;">0%</div>
+</div>
+
+<!-- КРОССВОРД 001 -->
+<div class="screen" id="cw1">
+  <div class="cwWrap">
+    <div class="cwTitle">Кроссворд 001 — ответы</div>
+    <div class="wordLine">
+      <div class="cellWrap"><div class="cell">з</div><div class="num">1</div></div>
+      <div class="cellWrap"><div class="cell">е</div><div class="num">2</div></div>
+      <div class="cellWrap"><div class="cell">м</div><div class="num">4</div></div>
+      <div class="cellWrap"><div class="cell">л</div><div class="num">6</div></div>
+      <div class="cellWrap"><div class="cell">я</div><div class="num">8</div></div>
+      <div class="cellWrap"><div class="cell">к</div><div class="num">9</div></div>
+      <div class="cellWrap"><div class="cell">р</div><div class="num ovalNum">10</div></div>
+      <div class="cellWrap"><div class="cell">у</div><div class="num ovalNum">12</div></div>
+      <div class="cellWrap"><div class="cell">г</div><div class="num ovalNum">11</div></div>
+      <div class="cellWrap"><div class="cell">л</div><div class="num">6</div></div>
+      <div class="cellWrap"><div class="cell">а</div><div class="num">3</div></div>
+      <div class="cellWrap"><div class="cell">я</div><div class="num">8</div></div>
+    </div>
+    <div class="row">
+      <div class="clue">сердце живёт, творит и поёт</div>
+      <div class="wordLine">
+        <div class="cellWrap"><div class="cell">т</div><div class="num ovalNum">17</div></div>
+        <div class="cellWrap"><div class="cell">а</div><div class="num">3</div></div>
+        <div class="cellWrap"><div class="cell">л</div><div class="num">6</div></div>
+        <div class="cellWrap"><div class="cell">а</div><div class="num">3</div></div>
+        <div class="cellWrap"><div class="cell">н</div><div class="num ovalNum">15</div></div>
+        <div class="cellWrap"><div class="cell">т</div><div class="num ovalNum">17</div></div>
       </div>
     </div>
-
-    <div class="dm-mark"><span>DM</span></div>
+    <div class="row">
+      <div class="clue">Верёвка живая, шипучая, опасная</div>
+      <div class="wordLine">
+        <div class="cellWrap"><div class="cell">з</div><div class="num">1</div></div>
+        <div class="cellWrap"><div class="cell">м</div><div class="num">4</div></div>
+        <div class="cellWrap"><div class="cell">е</div><div class="num">2</div></div>
+        <div class="cellWrap"><div class="cell">я</div><div class="num">8</div></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="clue">«В пакетике лежит, в кашу превратится»</div>
+      <div class="wordLine">
+        <div class="cellWrap"><div class="cell">к</div><div class="num">9</div></div>
+        <div class="cellWrap"><div class="cell">р</div><div class="num ovalNum">10</div></div>
+        <div class="cellWrap"><div class="cell">у</div><div class="num ovalNum">12</div></div>
+        <div class="cellWrap"><div class="cell">п</div><div class="num">&nbsp;</div></div>
+        <div class="cellWrap"><div class="cell">а</div><div class="num">3</div></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="clue">Держит, давит, не ласкает — всё на месте оставляет</div>
+      <div class="wordLine">
+        <div class="cellWrap"><div class="cell">г</div><div class="num ovalNum">11</div></div>
+        <div class="cellWrap"><div class="cell">н</div><div class="num ovalNum">15</div></div>
+        <div class="cellWrap"><div class="cell">е</div><div class="num">&nbsp;</div></div>
+        <div class="cellWrap"><div class="cell">т</div><div class="num ovalNum">17</div></div>
+      </div>
+    </div>
+    <div class="dmOval">DM</div>
+    <div class="btnRow">
+      <a class="btn btnBlue" href="https://t.me/CrosswordDome_bot" target="_blank">📩 Заказать кроссворд</a>
+      <button class="btn btnGold" onclick="go('menu')">← Выйти</button>
+    </div>
   </div>
+</div>
 
-  <div class="result-actions">
-    <a class="btn btn-gold" href="https://t.me/CrosswordDome_bot" target="_blank">&#9992;&#65039; Заказать кроссворды</a>
-    <button class="btn btn-ghost" onclick="backToMenu()">&larr; Выйти</button>
+<!-- КРОССВОРД 002 -->
+<div class="screen" id="cw2">
+  <div class="cwWrap">
+    <div class="cwTitle">Кроссворд 002 — ответы</div>
+    <div class="wordLine">
+      <div class="cellWrap"><div class="cell">н</div><div class="num">1</div></div>
+      <div class="cellWrap"><div class="cell">а</div><div class="num">3</div></div>
+      <div class="cellWrap"><div class="cell">м</div><div class="num">5</div></div>
+      <div class="cellWrap"><div class="cell">а</div><div class="num">3</div></div>
+      <div class="cellWrap"><div class="cell">р</div><div class="num">8</div></div>
+      <div class="cellWrap"><div class="cell">с</div><div class="num">4</div></div>
+      <div class="cellWrap"><div class="cell">е</div><div class="num">9</div></div>
+      <div class="cellWrap"><div class="cell">&nbsp;</div><div class="num ovalNum">12</div></div>
+    </div>
+    <div class="row">
+      <div class="wordLine">
+        <div class="cellWrap"><div class="cell">з</div><div class="num">2</div></div>
+        <div class="cellWrap"><div class="cell">а</div><div class="num">3</div></div>
+        <div class="cellWrap"><div class="cell">к</div><div class="num">6</div></div>
+        <div class="cellWrap"><div class="cell">а</div><div class="num">3</div></div>
+        <div class="cellWrap"><div class="cell">т</div><div class="num">7</div></div>
+        <div class="cellWrap"><div class="cell">ы</div><div class="num">&nbsp;</div></div>
+      </div>
+      <div class="wordLine">
+        <div class="cellWrap"><div class="cell">с</div><div class="num">4</div></div>
+        <div class="cellWrap"><div class="cell">и</div><div class="num ovalNum">11</div></div>
+        <div class="cellWrap"><div class="cell">н</div><div class="num">1</div></div>
+        <div class="cellWrap"><div class="cell">и</div><div class="num ovalNum">11</div></div>
+        <div class="cellWrap"><div class="cell">е</div><div class="num">1</div></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="clue">Он шепчет мысль, не говоря ни слова</div>
+      <div class="wordLine">
+        <div class="cellWrap"><div class="cell">н</div><div class="num">1</div></div>
+        <div class="cellWrap"><div class="cell">а</div><div class="num">3</div></div>
+        <div class="cellWrap"><div class="cell">м</div><div class="num">5</div></div>
+        <div class="cellWrap"><div class="cell">ё</div><div class="num">&nbsp;</div></div>
+        <div class="cellWrap"><div class="cell">к</div><div class="num">6</div></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="clue">Лезвие прошло — осталась ровная грань</div>
+      <div class="wordLine">
+        <div class="cellWrap"><div class="cell">с</div><div class="num">4</div></div>
+        <div class="cellWrap"><div class="cell">р</div><div class="num">8</div></div>
+        <div class="cellWrap"><div class="cell">е</div><div class="num">9</div></div>
+        <div class="cellWrap"><div class="cell">з</div><div class="num">2</div></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="clue">Границы есть, а внутри — целый мир.</div>
+      <div class="wordLine">
+        <div class="cellWrap"><div class="cell">т</div><div class="num">7</div></div>
+        <div class="cellWrap"><div class="cell">е</div><div class="num">9</div></div>
+        <div class="cellWrap"><div class="cell">р</div><div class="num">8</div></div>
+        <div class="cellWrap"><div class="cell">р</div><div class="num">8</div></div>
+        <div class="cellWrap"><div class="cell">и</div><div class="num ovalNum">11</div></div>
+        <div class="cellWrap"><div class="cell">т</div><div class="num">7</div></div>
+        <div class="cellWrap"><div class="cell">о</div><div class="num">&nbsp;</div></div>
+        <div class="cellWrap"><div class="cell">р</div><div class="num">8</div></div>
+        <div class="cellWrap"><div class="cell">и</div><div class="num ovalNum">11</div></div>
+        <div class="cellWrap"><div class="cell">я</div><div class="num">&nbsp;</div></div>
+      </div>
+    </div>
+    <div class="dmOval">DM</div>
+    <div class="btnRow">
+      <a class="btn btnBlue" href="https://t.me/CrosswordDome_bot" target="_blank">📩 Заказать кроссворд</a>
+      <button class="btn btnGold" onclick="go('menu')">← Выйти</button>
+    </div>
   </div>
-</section>
-
-<footer>Кросворды &bull; ручная работа &bull; DM</footer>
+</div>
 
 <script>
-  /* ---------- летящие буквы на заставке ---------- */
-  (function(){
-    const letters = "КРОСВОРДЫЫЛДРОВСОРК";
-    const box = document.getElementById('screen-intro');
-    for(let i=0;i<18;i++){
-      const s = document.createElement('span');
-      s.className = 'float-letter';
-      s.textContent = letters[i % letters.length];
-      s.style.left = Math.random()*95 + '%';
-      s.style.animationDuration = (7 + Math.random()*9) + 's';
-      s.style.animationDelay = (-Math.random()*10) + 's';
-      s.style.fontSize = (16 + Math.random()*26) + 'px';
-      box.appendChild(s);
-    }
-  })();
-
-  /* ---------- переключение экранов ---------- */
-  function showScreen(id){
+  // Плавающие буквы на заставке
+  const letters='КРОСВОРДЫ✨⭐';
+  for(let i=0;i<18;i++){
+    const s=document.createElement('span');
+    s.className='floatLetter';
+    s.textContent=letters[Math.floor(Math.random()*letters.length)];
+    s.style.left=Math.random()*100+'vw';
+    s.style.animationDuration=(6+Math.random()*8)+'s';
+    s.style.animationDelay=(-Math.random()*10)+'s';
+    s.style.fontSize=(16+Math.random()*26)+'px';
+    document.body.appendChild(s);
+  }
+  function go(id){
     document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     window.scrollTo(0,0);
   }
-  function backToMenu(){
-    document.getElementById('code-input').value = '';
-    document.getElementById('code-error').textContent = '';
-    showScreen('screen-menu');
-  }
-
-  /* ---------- заставка → главное меню ---------- */
-  setTimeout(function(){
-    if(document.getElementById('screen-intro').classList.contains('active')){
-      showScreen('screen-menu');
-    }
-  }, 4500);
-
-  /* ---------- проверка кода ---------- */
+  const codes={'001':'cw1','002':'cw2'};
   function checkCode(){
-    const inp = document.getElementById('code-input');
-    const err = document.getElementById('code-error');
-    const val = inp.value.trim();
-    if(val === '001'){
-      err.textContent = '';
-      startLoading();
+    const v=document.getElementById('codeInput').value.trim();
+    const card=document.getElementById('codeCard');
+    if(codes[v]){
+      document.getElementById('codeError').style.display='none';
+      startLoading(codes[v]);
     }else{
-      err.textContent = 'Неверный код. Попробуйте ещё раз';
-      const card = inp.closest('.card');
+      document.getElementById('codeError').style.display='block';
       card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
-      inp.value = '';
     }
   }
-  document.getElementById('code-input').addEventListener('keydown', function(e){
-    if(e.key === 'Enter') checkCode();
-  });
-
-  /* ---------- загрузка 5 секунд ---------- */
-  function startLoading(){
-    showScreen('screen-loading');
-    let p = 0;
-    const t = setInterval(function(){
-      p += 2;
-      if(p >= 100){ p = 100; clearInterval(t); setTimeout(showResult, 250); }
-      document.getElementById('pct').textContent = p + '%';
-    }, 100); /* 100 шагов по 100 мс = 5 секунд */
+  function startLoading(target){
+    go('loading');
+    const dotsEl=document.getElementById('dots');
+    const pct=document.getElementById('percent');
+    let p=0, d=0;
+    const dots=setInterval(()=>{d=(d+1)%4; dotsEl.textContent='.'.repeat(d);},350);
+    const timer=setInterval(()=>{
+      p=Math.min(100,p+4+Math.floor(Math.random()*5));
+      pct.textContent=p+'%';
+      if(p>=100) clearInterval(timer);
+    },150);
+    setTimeout(()=>{clearInterval(dots); go(target);},5000);
   }
-  function showResult(){
-    showScreen('screen-result');
-  }
+  // Заставка → меню
+  setTimeout(()=>go('menu'),4500);
 </script>
 </body>
 </html>
